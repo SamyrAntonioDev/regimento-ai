@@ -1,12 +1,60 @@
-# Regimento.AI
+# Regimento.AI – Assistente Acadêmico com RAG
 
-Assistente acadêmico com **RAG** sobre os documentos oficiais da UFV, para estudantes de **Sistemas de Informação do campus Rio Paranaíba**. Responde só com base nos documentos, cita página e artigo de cada afirmação e diz "Não encontrei isso nos documentos oficiais" quando não há base. Um experimento compara o mesmo LLM com e sem RAG.
+Projeto prático da disciplina **SIN 323 – Inteligência Artificial** (2026/2)
+Universidade Federal de Viçosa – Campus Rio Paranaíba · Bacharelado em Sistemas de Informação · Orientação: Profa. Larissa F. Rodrigues
 
 > As respostas não substituem a coordenação do curso nem o Registro Escolar. Em caso de dúvida, vale o documento oficial.
 
-## O problema
+## Objetivo
 
-As regras que um estudante precisa (trancamento, pré-requisitos, atividades complementares, extensão, prazos do calendário, TCC) estão espalhadas em 10 PDFs de anos diferentes, alguns com mais de 200 páginas, e às vezes se contradizem. Um LLM genérico responde com segurança, mas sem fonte e muitas vezes errado. O Regimento.AI só responde com trechos dos documentos e mostra o trecho literal de onde tirou cada informação.
+Prova de conceito de um assistente que responde dúvidas acadêmicas de estudantes de Sistemas de Informação do campus Rio Paranaíba usando **apenas os documentos oficiais da UFV**. Cada afirmação vem com o documento, a página e o trecho literal de onde foi tirada, e o sistema responde "Não encontrei isso nos documentos oficiais" quando a resposta não está nos documentos.
+
+As regras que um estudante precisa (trancamento, pré-requisitos, atividades complementares, extensão, prazos do calendário, TCC) estão espalhadas em 10 PDFs de anos diferentes, alguns com mais de 200 páginas, e às vezes se contradizem. Um LLM genérico responde com segurança, mas sem fonte e muitas vezes errado. Um experimento compara o mesmo LLM **com e sem RAG**.
+
+## Integrantes
+
+| Nome completo |
+|---|
+| Juan Ferreira |
+| Samyr Antônio dos Santos de Jesus |
+
+Repositório original do grupo: [JuanFerreira23/regimento-ai](https://github.com/JuanFerreira23/regimento-ai)
+
+## Tecnologias utilizadas
+
+**Inteligência Artificial**
+- **RAG (Retrieval-Augmented Generation)** – abordagem central: buscar nos documentos e só então gerar a resposta
+- **multilingual-e5-base** – embeddings (vetores de significado) dos trechos e das perguntas, rodando localmente
+- **Gemini 3.5 Flash-Lite** (API do Google, temperatura 0) – geração da resposta a partir dos trechos recuperados
+- **gpt-oss-120b** (via Groq) – juiz da avaliação (LLM-as-a-judge), de outro fornecedor
+
+**Busca e processamento**
+- **FAISS** – índice vetorial para a busca por similaridade
+- **BM25** (`rank_bm25`) – busca por palavras-chave
+- **PyMuPDF** – extração do texto dos PDFs
+- **RapidFuzz** – verificação das citações contra o texto do PDF
+
+**Aplicação**
+- **Python 3.12 + FastAPI** – back-end e API com streaming (SSE)
+- **React + Vite + TypeScript + Tailwind** – interface web
+- **pytest** – testes automatizados
+- **Git e GitHub** – versionamento e entrega
+
+## Funcionalidades implementadas
+
+- Chat que responde dúvidas sobre as normas da graduação, com a resposta aparecendo em tempo real
+- Painel de fontes com documento, vigência, página, artigo e **trecho literal** de cada citação
+- **Busca híbrida**: embeddings e5 + BM25, combinados por Reciprocal Rank Fusion (RRF)
+- Divisão dos documentos **por artigo** (1.374 trechos de 352 páginas)
+- **Hierarquia de fontes**: norma específica tem prioridade sobre o PPC
+- **Páginas obrigatórias**: página do calendário do semestre citado e página do PPC quando há conflito entre normas
+- **Aviso de divergência** quando dois documentos trazem valores diferentes (ex.: 210 h × 60 h de atividades complementares)
+- Norma da pós-graduação só entra quando a pergunta fala em mestrado ou doutorado, e com aviso
+- **Verificador de citações** (regra fixa, sem IA): se nenhuma citação existir no PDF, a resposta é trocada por "Não encontrei"
+- **Recusa** quando a resposta não está nos documentos
+- **Máscara de CPF e matrícula** antes de qualquer envio ao LLM; sem histórico de conversas
+- Modo de comparação **sem RAG × com RAG** e página de resultados do experimento
+- Modo demonstração sem chave de API (perguntas sugeridas em cache)
 
 ## Arquitetura
 
@@ -30,16 +78,53 @@ flowchart LR
   RES --> UI
 ```
 
-| Pasta | Conteúdo |
-|---|---|
-| `backend/` | ingestão, busca híbrida, prompts, provedores (Gemini, Groq), verificação de citações, API FastAPI, testes |
-| `frontend/` | React + Vite + TypeScript + Tailwind |
-| `data/pdfs/` | os 10 PDFs oficiais e o `manifest.json` (título, vigência, escopo, páginas excluídas) |
-| `data/index/` | índice gerado (fora do git) |
-| `eval/` | banco de 50 perguntas, juiz, experimento, métricas, gráficos e resultados |
-| `docs/` | especificação (`docs/spec/`) e figuras |
+## Estrutura de pastas
 
-## Como rodar (Windows)
+```
+regimento-ai/
+├── run.ps1                  # instala, indexa, sobe back-end e front-end
+├── .env.example             # modelo das chaves de API (Gemini e Groq)
+├── backend/
+│   ├── extract.py           # extração e limpeza do texto dos PDFs (PyMuPDF)
+│   ├── chunking.py          # divisão por artigo e parágrafo
+│   ├── indexer.py           # embeddings e5 e índice FAISS
+│   ├── ingest.py            # pipeline de ingestão (gera data/index)
+│   ├── retriever.py         # busca híbrida, RRF, páginas obrigatórias, divergências
+│   ├── prompts.py           # prompts com e sem RAG
+│   ├── generator.py         # provedores de LLM (Gemini e Groq), streaming e retry
+│   ├── citations.py         # verificador de citações
+│   ├── rag.py               # fluxo completo: busca → LLM → verificação
+│   ├── pii.py               # máscara de CPF e matrícula
+│   ├── main.py              # API FastAPI
+│   └── tests/               # testes (pytest)
+├── frontend/
+│   └── src/
+│       ├── App.tsx
+│       └── components/      # Chat, PainelFontes, RespostaCard, Resultados, Sobre
+├── data/
+│   ├── pdfs/                # os 10 PDFs oficiais + manifest.json
+│   ├── index/               # índice gerado (fora do git)
+│   └── cache/               # respostas das perguntas sugeridas
+├── eval/
+│   ├── perguntas.json       # banco de 50 perguntas com gabarito
+│   ├── run.py               # experimento sem RAG × com RAG
+│   ├── juiz.py              # juiz (gpt-oss-120b via Groq)
+│   ├── judge_prompt_v1.md   # prompt do juiz
+│   ├── metricas.py          # métricas e intervalos de confiança
+│   ├── graficos.py          # figuras
+│   └── resultados/          # CSVs e resumo.json das rodadas
+└── docs/
+    ├── spec/                # requisitos, design e tarefas
+    └── figuras/             # arquitetura, gráficos e telas
+```
+
+## Telas
+
+**Chat com o painel de fontes**
+
+![Tela do chat com o painel de fontes](docs/figuras/tela_chat.png)
+
+## Como executar (Windows)
 
 Requisitos: Python 3.12 e Node.js 20+.
 
@@ -53,8 +138,6 @@ O `run.ps1` instala o que faltar, gera o índice na primeira vez (cerca de 20 mi
 Sem `.env`, a interface abre, mas o chat só responde as perguntas sugeridas que estiverem em `data/cache/sugeridas.json` (modo demonstração). Para gerar esse cache com respostas reais: `python -m backend.build_cache`.
 
 Para ver os modelos que suas chaves enxergam no plano gratuito: `python -m backend.listar_modelos` (os nomes mudam com frequência; ajuste `GEMINI_MODEL` e `GROQ_MODEL` no `.env`). Configuração usada no experimento: `GEMINI_MODEL=gemini-3.5-flash-lite` (os Flash "cheios" têm cota diária baixa no plano gratuito) e `GROQ_MODEL=openai/gpt-oss-120b`.
-
-![Tela do chat com o painel de fontes](docs/figuras/tela_chat.png)
 
 Dica: `http://127.0.0.1:5173/?q=sua+pergunta` abre o chat já com a pergunta enviada.
 
