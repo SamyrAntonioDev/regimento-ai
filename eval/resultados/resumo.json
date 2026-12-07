@@ -1,0 +1,153 @@
+{
+ "gerado_em": "2026-11-17T18:19:37",
+ "status": "completo",
+ "config": {
+  "provedor": "gemini",
+  "modelo": "gemini-3.5-flash-lite",
+  "juiz": "groq",
+  "modelo_juiz": "openai/gpt-oss-120b",
+  "temperatura": 0.0,
+  "prompt": "v1",
+  "prompt_juiz": "v1",
+  "hash_perguntas": "ee6e23010a43",
+  "embeddings": "intfloat/multilingual-e5-base",
+  "max_paginas": 3,
+  "verificador_citacoes": "v2",
+  "retriever": "v2"
+ },
+ "n_perguntas": 50,
+ "revisadas": 50,
+ "aviso": null,
+ "recuperacao": {
+  "recall_at_3": 0.9111,
+  "acertos": 41,
+  "n": 45,
+  "ic95": [
+   0.8222,
+   0.9778
+  ],
+  "recall_contexto": 0.9556,
+  "acertos_contexto": 43
+ },
+ "modos": {
+  "sem_rag": {
+   "n_julgadas": 50,
+   "n_respondiveis": 45,
+   "correta": 9,
+   "parcial": 8,
+   "incorreta": 28,
+   "recusas_em_respondiveis": 0,
+   "acuracia": 0.2889,
+   "acuracia_estrita": 0.2,
+   "acuracia_ic95": [
+    0.1778,
+    0.4111
+   ],
+   "taxa_alucinacao": 0.58,
+   "alucinacoes": 29,
+   "taxa_alucinacao_ic95": [
+    0.44,
+    0.72
+   ],
+   "taxa_alucinacao_ic95_wilson": [
+    0.4423,
+    0.7063
+   ],
+   "recusa_correta": {
+    "acertos": 0,
+    "total": 5
+   }
+  },
+  "rag": {
+   "n_julgadas": 50,
+   "n_respondiveis": 45,
+   "correta": 41,
+   "parcial": 2,
+   "incorreta": 2,
+   "recusas_em_respondiveis": 2,
+   "acuracia": 0.9333,
+   "acuracia_estrita": 0.9111,
+   "acuracia_ic95": [
+    0.8556,
+    0.9889
+   ],
+   "taxa_alucinacao": 0.0,
+   "alucinacoes": 0,
+   "taxa_alucinacao_ic95": [
+    0.0,
+    0.0
+   ],
+   "taxa_alucinacao_ic95_wilson": [
+    0.0,
+    0.0714
+   ],
+   "recusa_correta": {
+    "acertos": 5,
+    "total": 5
+   },
+   "citacoes": {
+    "total": 53,
+    "literal_valido": 1.0,
+    "precisao_pagina": 0.8302,
+    "respostas_com_citacao_correta": 0.9767
+   }
+  }
+ },
+ "por_categoria": {
+  "trancamento": {
+   "sem_rag": {
+    "acuracia": 0.25,
+    "n": 8
+   },
+   "rag": {
+    "acuracia": 0.875,
+    "n": 8
+   }
+  },
+  "pre-requisitos": {
+   "sem_rag": {
+    "acuracia": 0.3333,
+    "n": 6
+   },
+   "rag": {
+    "acuracia": 1.0,
+    "n": 6
+   }
+  },
+  "horas-complementares-extensao": {
+   "sem_rag": {
+    "acuracia": 0.25,
+    "n": 12
+   },
+   "rag": {
+    "acuracia": 0.875,
+    "n": 12
+   }
+  },
+  "prazos-calendario": {
+   "sem_rag": {
+    "acuracia": 0.0,
+    "n": 8
+   },
+   "rag": {
+    "acuracia": 1.0,
+    "n": 8
+   }
+  },
+  "outros": {
+   "sem_rag": {
+    "acuracia": 0.5455,
+    "n": 11
+   },
+   "rag": {
+    "acuracia": 0.9545,
+    "n": 11
+   }
+  }
+ },
+ "pendentes": {
+  "sem_rag": 0,
+  "rag": 0
+ },
+ "csv": "2026-11-17.csv"
+}
